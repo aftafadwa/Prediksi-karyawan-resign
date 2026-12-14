@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pandas<3
+numpy
+joblib
+scikit-learn==1.6.1

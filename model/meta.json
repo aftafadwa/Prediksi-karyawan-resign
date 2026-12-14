@@ -1,0 +1,212 @@
+{
+  "model": "Logistic Regression (tuned)",
+  "columns": [
+    "Age",
+    "BusinessTravel",
+    "DailyRate",
+    "Department",
+    "DistanceFromHome",
+    "Education",
+    "EducationField",
+    "EnvironmentSatisfaction",
+    "Gender",
+    "HourlyRate",
+    "JobInvolvement",
+    "JobLevel",
+    "JobRole",
+    "JobSatisfaction",
+    "MaritalStatus",
+    "MonthlyIncome",
+    "MonthlyRate",
+    "NumCompaniesWorked",
+    "OverTime",
+    "PercentSalaryHike",
+    "PerformanceRating",
+    "RelationshipSatisfaction",
+    "StockOptionLevel",
+    "TotalWorkingYears",
+    "TrainingTimesLastYear",
+    "WorkLifeBalance",
+    "YearsAtCompany",
+    "YearsInCurrentRole",
+    "YearsSinceLastPromotion",
+    "YearsWithCurrManager"
+  ],
+  "defaults": {
+    "Age": 36,
+    "BusinessTravel": "Travel_Rarely",
+    "DailyRate": 799,
+    "Department": "Research & Development",
+    "DistanceFromHome": 7,
+    "Education": 3,
+    "EducationField": "Life Sciences",
+    "EnvironmentSatisfaction": 3,
+    "Gender": "Male",
+    "HourlyRate": 66,
+    "JobInvolvement": 3,
+    "JobLevel": 2,
+    "JobRole": "Sales Executive",
+    "JobSatisfaction": 3,
+    "MaritalStatus": "Married",
+    "MonthlyIncome": 5004,
+    "MonthlyRate": 14373,
+    "NumCompaniesWorked": 2,
+    "OverTime": "No",
+    "PercentSalaryHike": 14,
+    "PerformanceRating": 3,
+    "RelationshipSatisfaction": 3,
+    "StockOptionLevel": 1,
+    "TotalWorkingYears": 10,
+    "TrainingTimesLastYear": 3,
+    "WorkLifeBalance": 3,
+    "YearsAtCompany": 5,
+    "YearsInCurrentRole": 3,
+    "YearsSinceLastPromotion": 1,
+    "YearsWithCurrManager": 3
+  },
+  "categories": {
+    "BusinessTravel": [
+      "Non-Travel",
+      "Travel_Frequently",
+      "Travel_Rarely"
+    ],
+    "Department": [
+      "Human Resources",
+      "Research & Development",
+      "Sales"
+    ],
+    "EducationField": [
+      "Human Resources",
+      "Life Sciences",
+      "Marketing",
+      "Medical",
+      "Other",
+      "Technical Degree"
+    ],
+    "Gender": [
+      "Female",
+      "Male"
+    ],
+    "JobRole": [
+      "Healthcare Representative",
+      "Human Resources",
+      "Laboratory Technician",
+      "Manager",
+      "Manufacturing Director",
+      "Research Director",
+      "Research Scientist",
+      "Sales Executive",
+      "Sales Representative"
+    ],
+    "MaritalStatus": [
+      "Divorced",
+      "Married",
+      "Single"
+    ],
+    "OverTime": [
+      "No",
+      "Yes"
+    ]
+  },
+  "ranges": {
+    "Age": [
+      18,
+      60
+    ],
+    "DailyRate": [
+      102,
+      1499
+    ],
+    "DistanceFromHome": [
+      1,
+      29
+    ],
+    "Education": [
+      1,
+      5
+    ],
+    "EnvironmentSatisfaction": [
+      1,
+      4
+    ],
+    "HourlyRate": [
+      30,
+      100
+    ],
+    "JobInvolvement": [
+      1,
+      4
+    ],
+    "JobLevel": [
+      1,
+      5
+    ],
+    "JobSatisfaction": [
+      1,
+      4
+    ],
+    "MonthlyIncome": [
+      1009,
+      19999
+    ],
+    "MonthlyRate": [
+      2094,
+      26999
+    ],
+    "NumCompaniesWorked": [
+      0,
+      9
+    ],
+    "PercentSalaryHike": [
+      11,
+      25
+    ],
+    "PerformanceRating": [
+      3,
+      4
+    ],
+    "RelationshipSatisfaction": [
+      1,
+      4
+    ],
+    "StockOptionLevel": [
+      0,
+      3
+    ],
+    "TotalWorkingYears": [
+      0,
+      40
+    ],
+    "TrainingTimesLastYear": [
+      0,
+      6
+    ],
+    "WorkLifeBalance": [
+      1,
+      4
+    ],
+    "YearsAtCompany": [
+      0,
+      40
+    ],
+    "YearsInCurrentRole": [
+      0,
+      18
+    ],
+    "YearsSinceLastPromotion": [
+      0,
+      15
+    ],
+    "YearsWithCurrManager": [
+      0,
+      17
+    ]
+  },
+  "metrics": {
+    "Accuracy": 0.759,
+    "Precision": 0.36,
+    "Recall": 0.66,
+    "F1": 0.466,
+    "ROC-AUC": 0.801
+  }
+}
