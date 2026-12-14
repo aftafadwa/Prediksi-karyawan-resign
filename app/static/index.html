@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediksi Karyawan Resign</title>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<style>
+  :root {
+    --navy:#0F1F3D; --teal:#0097A7; --bg:#F3F6F9; --card:#FFFFFF; --ink:#1E293B; --grey:#64748B; --line:#E2E8F0;
+    --low:#14A38B; --mid:#F5A04A; --high:#D9534F;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:28px 20px; }
+  header .wrap, main, footer { max-width:1100px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:#B8C7DB; font-size:14px; }
+  main { padding:24px 20px; display:grid; grid-template-columns: 1.4fr 1fr; gap:20px; align-items:start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .card h2 { margin:0 0 4px; font-size:17px; color:var(--navy); }
+  .sub { margin:0 0 16px; color:var(--grey); font-size:13px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  @media (max-width: 560px) { .grid { grid-template-columns:1fr; } }
+  label { display:block; font-size:12.5px; font-weight:600; color:var(--navy); margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; background:#fff; color:var(--ink); }
+  input:focus, select:focus { outline:2px solid var(--teal); outline-offset:0; border-color:var(--teal); }
+  .hint { font-size:11px; color:var(--grey); margin-top:3px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  button { cursor:pointer; border:0; border-radius:8px; padding:11px 18px; font-size:14px; font-weight:600; }
+  button.primary { background:var(--teal); color:#fff; }
+  button.primary:disabled { opacity:.6; cursor:wait; }
+  button.ghost { background:#EAF1F6; color:var(--navy); }
+  .result .badge { display:inline-block; padding:5px 12px; border-radius:999px; color:#fff; font-weight:700; font-size:13px; }
+  .big { font-size:44px; font-weight:800; color:var(--navy); line-height:1.1; margin:10px 0 2px; }
+  .bar { height:12px; background:#E8EEF3; border-radius:999px; overflow:hidden; margin:10px 0 4px; }
+  .bar span { display:block; height:100%; border-radius:999px; transition:width .4s; }
+  .scale { display:flex; justify-content:space-between; font-size:11px; color:var(--grey); }
+  ul { padding-left:18px; margin:6px 0 12px; font-size:13.5px; }
+  li { margin-bottom:3px; }
+  h3 { font-size:13.5px; margin:14px 0 2px; color:var(--navy); }
+  .up { color:var(--high); } .down { color:var(--low); }
+  .note { font-size:12px; color:var(--grey); background:#F8FAFC; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:14px; }
+  .error { background:#FDECEC; color:#9B2C2C; border:1px solid #F5C2C2; border-radius:8px; padding:10px 12px; font-size:13px; margin-top:14px; }
+  .empty { color:var(--grey); font-size:14px; text-align:center; padding:30px 10px; }
+  table.m { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  table.m td { padding:4px 0; border-bottom:1px solid var(--line); } table.m td:last-child { text-align:right; font-weight:600; }
+  footer { padding:6px 20px 30px; color:var(--grey); font-size:12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="wrap">
+    <h1>Prediksi Karyawan Resign</h1>
+    <p>Logistic Regression dan Random Forest dengan Framework CRISP-DM &middot; alat bantu HR untuk deteksi dini</p>
+  </div></header>
+
+  <main>
+    <section class="card">
+      <h2>Data karyawan</h2>
+      <p class="sub">Isi data di bawah. Kolom lain di dataset diisi nilai tipikal (median/modus) secara otomatis.</p>
+
+      <div v-if="!siap && !errorMeta" class="empty">Memuat formulir...</div>
+      <div v-if="errorMeta" class="error">{{ errorMeta }}</div>
+
+      <form v-if="siap" @submit.prevent="prediksi">
+        <div class="grid">
+          <div v-for="f in fields" :key="f.key">
+            <label :for="f.key">{{ f.label }}</label>
+            <select v-if="f.type === 'select'" :id="f.key" v-model="form[f.key]">
+              <option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
+            <input v-else :id="f.key" type="number" v-model.number="form[f.key]" :min="f.min" :max="f.max" required>
+            <div v-if="f.type === 'number'" class="hint">Rentang data: {{ f.min }} &ndash; {{ f.max }}</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" :disabled="loading">{{ loading ? 'Memproses...' : 'Prediksi' }}</button>
+          <button class="ghost" type="button" @click="isi('tinggi')">Contoh: risiko tinggi</button>
+          <button class="ghost" type="button" @click="isi('rendah')">Contoh: risiko rendah</button>
+          <button class="ghost" type="button" @click="reset">Reset</button>
+        </div>
+        <div v-if="error" class="error">{{ error }}</div>
+      </form>
+    </section>
+
+    <aside>
+      <section class="card result">
+        <h2>Hasil prediksi</h2>
+        <div v-if="!hasil" class="empty">Isi data lalu tekan <b>Prediksi</b>.</div>
+        <div v-else>
+          <span class="badge" :style="{ background: warna }">Risiko {{ hasil.tingkat_risiko }}</span>
+          <div class="big">{{ hasil.persen }}%</div>
+          <div class="sub" style="margin:0">Skor risiko resign &middot; prediksi model: <b>{{ hasil.prediksi }}</b></div>
+          <div class="bar"><span :style="{ width: hasil.persen + '%', background: warna }"></span></div>
+          <div class="scale"><span>0%</span><span>Sedang &ge; 35%</span><span>Tinggi &ge; 50%</span><span>100%</span></div>
+
+          <template v-if="hasil.faktor_naik.length">
+            <h3 class="up">Faktor yang menaikkan risiko</h3>
+            <ul><li v-for="f in hasil.faktor_naik" :key="f.fitur + f.nilai">{{ teksFaktor(f) }}</li></ul>
+          </template>
+          <template v-if="hasil.faktor_turun.length">
+            <h3 class="down">Faktor yang menurunkan risiko</h3>
+            <ul><li v-for="f in hasil.faktor_turun" :key="f.fitur + f.nilai">{{ teksFaktor(f) }}</li></ul>
+          </template>
+
+          <div class="note">
+            Skor ini adalah <b>skor risiko relatif</b>, bukan peluang sebenarnya, karena model dilatih dengan bobot kelas
+            seimbang (hanya sekitar 16% karyawan di data yang resign). Gunakan sebagai alat bantu diskusi HR,
+            bukan dasar memecat atau menolak karyawan. Faktor yang ditampilkan dibandingkan dengan karyawan rata-rata
+            dan tidak memuat atribut sensitif (usia, status pernikahan, jenis kelamin).
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:20px" v-if="meta">
+        <h2>Tentang model</h2>
+        <p class="sub" style="margin-bottom:6px">{{ meta.model }} &middot; metrik pada data uji (294 karyawan)</p>
+        <table class="m"><tr v-for="(v, k) in meta.metrics" :key="k"><td>{{ k }}</td><td>{{ v }}</td></tr></table>
+      </section>
+    </aside>
+  </main>
+  <footer>Dataset: IBM HR Analytics Employee Attrition &amp; Performance (Kaggle, data fiktif). Tugas Besar Machine Learning.</footer>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+const LABEL = {
+  OverTime: { No: "Tidak", Yes: "Ya" },
+  BusinessTravel: { "Non-Travel": "Tidak pernah", Travel_Rarely: "Jarang", Travel_Frequently: "Sering" },
+  MaritalStatus: { Single: "Lajang", Married: "Menikah", Divorced: "Cerai" },
+};
+const SKALA = {
+  JobSatisfaction: ["Rendah", "Sedang", "Tinggi", "Sangat tinggi"],
+  EnvironmentSatisfaction: ["Rendah", "Sedang", "Tinggi", "Sangat tinggi"],
+  WorkLifeBalance: ["Buruk", "Cukup", "Baik", "Sangat baik"],
+};
+// Urutan dan nama tampilan field pada form
+const DEF = [
+  ["Age", "Usia (tahun)", "number"],
+  ["MonthlyIncome", "Gaji bulanan (USD)", "number"],
+  ["DistanceFromHome", "Jarak rumah ke kantor (mil)", "number"],
+  ["TotalWorkingYears", "Total lama bekerja (tahun)", "number"],
+  ["YearsAtCompany", "Lama di perusahaan (tahun)", "number"],
+  ["YearsSinceLastPromotion", "Tahun sejak promosi terakhir", "number"],
+  ["StockOptionLevel", "Level opsi saham (0-3)", "number"],
+  ["JobSatisfaction", "Kepuasan kerja", "skala"],
+  ["EnvironmentSatisfaction", "Kepuasan lingkungan kerja", "skala"],
+  ["WorkLifeBalance", "Keseimbangan kerja dan hidup", "skala"],
+  ["OverTime", "Lembur", "cat"],
+  ["BusinessTravel", "Perjalanan dinas", "cat"],
+  ["MaritalStatus", "Status pernikahan", "cat"],
+  ["JobRole", "Jabatan", "cat"],
+  ["Department", "Departemen", "cat"],
+];
+const CONTOH = {
+  tinggi: { Age: 24, MonthlyIncome: 2200, DistanceFromHome: 20, TotalWorkingYears: 2, YearsAtCompany: 1,
+    YearsSinceLastPromotion: 0, StockOptionLevel: 0, JobSatisfaction: 1, EnvironmentSatisfaction: 1, WorkLifeBalance: 1,
+    OverTime: "Yes", BusinessTravel: "Travel_Frequently", MaritalStatus: "Single",
+    JobRole: "Sales Representative", Department: "Sales" },
+  rendah: { Age: 45, MonthlyIncome: 12000, DistanceFromHome: 3, TotalWorkingYears: 20, YearsAtCompany: 12,
+    YearsSinceLastPromotion: 2, StockOptionLevel: 2, JobSatisfaction: 4, EnvironmentSatisfaction: 4, WorkLifeBalance: 3,
+    OverTime: "No", BusinessTravel: "Non-Travel", MaritalStatus: "Married",
+    JobRole: "Manager", Department: "Research & Development" },
+};
+
+createApp({
+  data() {
+    return { meta: null, siap: false, errorMeta: "", form: {}, hasil: null, loading: false, error: "" };
+  },
+  computed: {
+    fields() {
+      return DEF.map(([key, label, tipe]) => {
+        if (tipe === "number") {
+          const [min, max] = this.meta.ranges[key];
+          return { key, label, type: "number", min, max };
+        }
+        let options;
+        if (tipe === "skala") {
+          options = SKALA[key].map((teks, i) => ({ value: i + 1, label: (i + 1) + " - " + teks }));
+        } else {
+          options = this.meta.categories[key].map(v => ({ value: v, label: (LABEL[key] && LABEL[key][v]) || v }));
+        }
+        return { key, label, type: "select", options };
+      });
+    },
+    warna() {
+      return { Rendah: "var(--low)", Sedang: "var(--mid)", Tinggi: "var(--high)" }[this.hasil.tingkat_risiko];
+    },
+  },
+  methods: {
+    reset() {
+      this.form = {};
+      DEF.forEach(([key]) => { this.form[key] = this.meta.defaults[key]; });
+      this.hasil = null; this.error = "";
+    },
+    teksFaktor(f) {
+      const def = DEF.find(d => d[0] === f.fitur);
+      const nama = def ? def[1] : f.fitur;
+      let nilai = f.nilai;
+      if (SKALA[f.fitur]) nilai = f.nilai + " - " + SKALA[f.fitur][Number(f.nilai) - 1];
+      else if (LABEL[f.fitur] && LABEL[f.fitur][f.nilai]) nilai = LABEL[f.fitur][f.nilai];
+      return nama + ": " + nilai;
+    },
+    isi(jenis) { this.form = { ...CONTOH[jenis] }; this.hasil = null; this.error = ""; },
+    async prediksi() {
+      this.loading = true; this.error = "";
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(this.form),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const d = data.detail;
+          throw new Error(typeof d === "string" ? d : "Input tidak valid. Periksa kembali isian form.");
+        }
+        this.hasil = data;
+      } catch (e) {
+        this.error = e.message || "Gagal menghubungi server.";
+      } finally {
+        this.loading = false;
+      }
+    },
+  },
+  async mounted() {
+    try {
+      const res = await fetch("/api/meta");
+      if (!res.ok) throw new Error();
+      this.meta = await res.json();
+      this.reset();
+      this.siap = true;
+    } catch (e) {
+      this.errorMeta = "Tidak dapat memuat data dari server. Pastikan server FastAPI berjalan.";
+    }
+  },
+}).mount("#app");
+</script>
+</body>
+</html>
